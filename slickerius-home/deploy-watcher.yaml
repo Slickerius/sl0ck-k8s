@@ -62,7 +62,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: watch
-              image: curlimages/curl:8.11.1
+              image: curlimages/curl:8.22.0
               command: ["sh", "-c"]
               args:
                 - |
