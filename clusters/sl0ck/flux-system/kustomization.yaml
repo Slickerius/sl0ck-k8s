@@ -5,7 +5,7 @@ resources:
   - gotk-sync.yaml
 patches:
   # Cross-node pod-to-Service traffic is unreliable on this k3s cluster.
-  # Keep the four small Flux controllers together on the control-plane node so event delivery does not
+  # Keep the four small Flux controllers together on one worker so event delivery does not
   # add multi-minute timeouts to every reconciliation.
   - target:
       group: apps
@@ -17,4 +17,4 @@ patches:
       - op: add
         path: /spec/template/spec/nodeSelector
         value:
-          kubernetes.io/hostname: vps-01
+          kubernetes.io/hostname: node-fhz.us-central1-b.c.main-proj-454016.internal
