@@ -34,9 +34,16 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: watchparty-aws
           env:
             - name: WP_HOSTS
               value: watchparty.slickeri.us,watchparty.slickerius.net
+            - name: WP_S3_BUCKET
+              value: slockies-videos
+            - name: WP_S3_REGION
+              value: ap-southeast-3
             - name: WP_MAX_BYTES
               value: "19327352832" # 18 GiB, leaves room on the 20Gi claim
           readinessProbe:
