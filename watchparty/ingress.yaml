@@ -1,0 +1,46 @@
+# Basic auth is enforced here, before a request reaches the app. The secret is basic-auth-secret.yaml (SOPS).
+# The TLS secret is not in Git: certbot on vps-01 writes it, and its deploy hook keeps it current.
+# Proxying is off so video streams and WebSockets are not buffered.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: watchparty
+  namespace: watchparty
+  annotations:
+    nginx.ingress.kubernetes.io/auth-type: basic
+    nginx.ingress.kubernetes.io/auth-secret: watchparty-basic-auth
+    nginx.ingress.kubernetes.io/auth-realm: "watchparty"
+    nginx.ingress.kubernetes.io/proxy-body-size: "16m"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/limit-connections: "40"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - watchparty.slickeri.us
+        - watchparty.slickerius.net
+      secretName: watchparty-tls
+  rules:
+    - host: watchparty.slickeri.us
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: watchparty
+                port:
+                  number: 80
+    - host: watchparty.slickerius.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: watchparty
+                port:
+                  number: 80

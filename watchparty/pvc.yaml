@@ -1,0 +1,13 @@
+# Videos live here. local-path volumes stay on the disk of the node that holds them, so the Deployment is pinned to
+# vps-01. Retain keeps the files if the claim is ever deleted by mistake; it has to be set on the PV after first bind.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: videos
+  namespace: watchparty
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 20Gi

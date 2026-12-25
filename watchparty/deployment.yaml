@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: watchparty
+  namespace: watchparty
+spec:
+  replicas: 1
+  # One pod at a time: the video volume is ReadWriteOnce and rooms live in memory.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: watchparty
+  template:
+    metadata:
+      labels:
+        app: watchparty
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: vps-01
+      imagePullSecrets:
+        - name: ghcr-secret
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: watchparty
+          # CI pushes :latest on every commit to main. Roll out with: kubectl rollout restart deploy/watchparty
+          image: ghcr.io/slickerius/watchparty:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: WP_HOSTS
+              value: watchparty.slickeri.us,watchparty.slickerius.net
+            - name: WP_MAX_BYTES
+              value: "19327352832" # 18 GiB, leaves room on the 20Gi claim
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: videos
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: videos
+          persistentVolumeClaim:
+            claimName: videos
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
