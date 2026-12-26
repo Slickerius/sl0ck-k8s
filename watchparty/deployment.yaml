@@ -5,9 +5,13 @@ metadata:
   namespace: watchparty
 spec:
   replicas: 1
-  # One pod at a time: the video volume is ReadWriteOnce and rooms live in memory.
+  # Replace the pod without a gap: the new one must be ready before the old one stops. Both pods run on the same node,
+  # which is what lets them share the ReadWriteOnce video volume during the swap.
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app: watchparty
