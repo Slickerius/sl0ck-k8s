@@ -10,6 +10,9 @@ metadata:
     nginx.ingress.kubernetes.io/auth-secret: basic-auth
     nginx.ingress.kubernetes.io/auth-realm: "private"
     nginx.ingress.kubernetes.io/x-forwarded-prefix: "$remote_user"
+    # nginx only sends that header on locations that rewrite, so rewrite every path to itself.
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
     nginx.ingress.kubernetes.io/proxy-body-size: "6m"
     # Slows password guessing. Generous enough for autosave.
     nginx.ingress.kubernetes.io/limit-rps: "10"
@@ -24,8 +27,8 @@ spec:
     - host: apato.slickeri.us
       http:
         paths:
-          - path: /
-            pathType: Prefix
+          - path: /(.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: apartment-tracker
@@ -34,8 +37,8 @@ spec:
     - host: apato.slickerius.net
       http:
         paths:
-          - path: /
-            pathType: Prefix
+          - path: /(.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: apartment-tracker
