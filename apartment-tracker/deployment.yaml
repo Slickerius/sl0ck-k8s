@@ -3,6 +3,9 @@ kind: Deployment
 metadata:
   name: apartment-tracker
   namespace: apartment-tracker
+  annotations:
+    # CI sets the image tag, so Flux only creates this object. Later edits here need applying by hand.
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   replicas: 1
   # One pod only: SQLite allows a single writer instance.

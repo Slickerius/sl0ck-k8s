@@ -5,6 +5,9 @@ kind: CronJob
 metadata:
   name: backup
   namespace: apartment-tracker
+  annotations:
+    # CI sets the image tag, so Flux only creates this object. Later edits here need applying by hand.
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   schedule: "0 4 * * *"
   timeZone: Asia/Tokyo
