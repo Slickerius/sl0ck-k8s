@@ -32,7 +32,7 @@ spec:
       containers:
         - name: app
           # CI in the app repo pushes :latest and :<commit>. To deploy a new build, change the tag here.
-          image: ghcr.io/slickerius/tokyo-apartment-tracker:49b36102964f3a4bda867649550d2a0843db1f15
+          image: ghcr.io/slickerius/tokyo-apartment-tracker:b69a2cb1238520a8ea692ee032bb4b1f5ac33001
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -42,9 +42,9 @@ spec:
               value: "1"
             - name: OWNER_USERS
               value: apato
-            # nginx checks the password and sends the username here. See networkpolicy.yaml.
-            - name: USER_HEADER
-              value: X-Forwarded-Prefix
+            # One bcrypt line per person, from the basic-auth secret.
+            - name: AUTH_FILE
+              value: /etc/auth/auth
           readinessProbe:
             httpGet:
               path: /robots.txt
@@ -69,9 +69,15 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: auth
+              mountPath: /etc/auth
+              readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
+        - name: auth
+          secret:
+            secretName: basic-auth
         - name: data
           persistentVolumeClaim:
             claimName: data

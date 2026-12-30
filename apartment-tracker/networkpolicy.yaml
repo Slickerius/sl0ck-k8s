@@ -1,4 +1,4 @@
-# The app trusts the username header nginx sends, so only the ingress controller may connect to it.
+# Only the ingress controller may connect to the app.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
