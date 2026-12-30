@@ -6,7 +6,7 @@ metadata:
   name: apartment-tracker
   namespace: apartment-tracker
   annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "6m"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
     # Slows password guessing. Generous enough for autosave.
     nginx.ingress.kubernetes.io/limit-rps: "10"
 spec:
