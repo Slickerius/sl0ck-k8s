@@ -1,0 +1,46 @@
+# Daily copy of the database at 04:00 Tokyo time, keeping the newest 30. The copies are on the same disk as the
+# database, so they protect against mistakes, not against losing vps-01.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+  namespace: apartment-tracker
+spec:
+  schedule: "0 4 * * *"
+  timeZone: Asia/Tokyo
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: vps-01
+          imagePullSecrets:
+            - name: ghcr-secret
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: ghcr.io/slickerius/tokyo-apartment-tracker:bf6a2fc504240fe610a244963b1c8e5019f899a5
+              command:
+                - sh
+                - -c
+                - node src/cli.js backup && ls -1t /data/backups/tracker-*.db | tail -n +31 | xargs -r rm --
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: data

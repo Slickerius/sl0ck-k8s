@@ -1,0 +1,40 @@
+# Basic auth is enforced here, before a request reaches the app, which then has its own sign in.
+# The TLS secret is not in Git: certbot on vps-01 writes it, and its deploy hook keeps it current.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: apartment-tracker
+  namespace: apartment-tracker
+  annotations:
+    nginx.ingress.kubernetes.io/auth-type: basic
+    nginx.ingress.kubernetes.io/auth-secret: basic-auth
+    nginx.ingress.kubernetes.io/auth-realm: "private"
+    nginx.ingress.kubernetes.io/proxy-body-size: "6m"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - heya.slickeri.us
+        - heya.slickerius.net
+      secretName: apartment-tracker-tls
+  rules:
+    - host: heya.slickeri.us
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: apartment-tracker
+                port:
+                  number: 80
+    - host: heya.slickerius.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: apartment-tracker
+                port:
+                  number: 80

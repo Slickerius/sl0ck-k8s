@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apartment-tracker
+  namespace: apartment-tracker
+spec:
+  replicas: 1
+  # One pod only: SQLite allows a single writer instance.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: apartment-tracker
+  template:
+    metadata:
+      labels:
+        app: apartment-tracker
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: vps-01
+      imagePullSecrets:
+        - name: ghcr-secret
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # CI in the app repo pushes :latest and :<commit>. To deploy a new build, change the tag here.
+          image: ghcr.io/slickerius/tokyo-apartment-tracker:bf6a2fc504240fe610a244963b1c8e5019f899a5
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: TRUST_PROXY
+              value: "1"
+            - name: OWNER_NAME
+              value: Owner
+            - name: OWNER_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: app
+                  key: OWNER_EMAIL
+            - name: OWNER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app
+                  key: OWNER_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /robots.txt
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /robots.txt
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 25m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 128Mi
