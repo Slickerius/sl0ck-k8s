@@ -1,0 +1,19 @@
+# The app trusts the username header nginx sends, so only the ingress controller may connect to it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: only-ingress
+  namespace: apartment-tracker
+spec:
+  podSelector:
+    matchLabels:
+      app: apartment-tracker
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 3000

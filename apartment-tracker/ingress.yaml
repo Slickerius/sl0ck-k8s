@@ -1,4 +1,4 @@
-# Basic auth is the only sign in. It is enforced here, and the app checks the same secret to know who is asking.
+# Basic auth here is the only sign in. The username is passed to the app; it replaces anything a client sends.
 # The TLS secret is not in Git: certbot on vps-01 writes it, and its deploy hook keeps it current.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -9,6 +9,7 @@ metadata:
     nginx.ingress.kubernetes.io/auth-type: basic
     nginx.ingress.kubernetes.io/auth-secret: basic-auth
     nginx.ingress.kubernetes.io/auth-realm: "private"
+    nginx.ingress.kubernetes.io/x-forwarded-prefix: "$remote_user"
     nginx.ingress.kubernetes.io/proxy-body-size: "6m"
     # Slows password guessing. Generous enough for autosave.
     nginx.ingress.kubernetes.io/limit-rps: "10"

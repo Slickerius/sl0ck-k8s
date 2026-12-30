@@ -30,7 +30,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: backup
-              image: ghcr.io/slickerius/tokyo-apartment-tracker:70a24e9ae6b36bee61d0493751c4aefb7fbedeb8
+              image: ghcr.io/slickerius/tokyo-apartment-tracker:49b36102964f3a4bda867649550d2a0843db1f15
               command:
                 - sh
                 - -c

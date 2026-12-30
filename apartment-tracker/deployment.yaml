@@ -32,7 +32,7 @@ spec:
       containers:
         - name: app
           # CI in the app repo pushes :latest and :<commit>. To deploy a new build, change the tag here.
-          image: ghcr.io/slickerius/tokyo-apartment-tracker:70a24e9ae6b36bee61d0493751c4aefb7fbedeb8
+          image: ghcr.io/slickerius/tokyo-apartment-tracker:49b36102964f3a4bda867649550d2a0843db1f15
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -42,8 +42,9 @@ spec:
               value: "1"
             - name: OWNER_USERS
               value: apato
-            - name: AUTH_FILE
-              value: /etc/tracker/auth
+            # nginx checks the password and sends the username here. See networkpolicy.yaml.
+            - name: USER_HEADER
+              value: X-Forwarded-Prefix
           readinessProbe:
             httpGet:
               path: /robots.txt
@@ -70,10 +71,6 @@ spec:
               mountPath: /data
             - name: tmp
               mountPath: /tmp
-            # The same password file the ingress uses.
-            - name: auth
-              mountPath: /etc/tracker
-              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -81,6 +78,3 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 128Mi
-        - name: auth
-          secret:
-            secretName: basic-auth
