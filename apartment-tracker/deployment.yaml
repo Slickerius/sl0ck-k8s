@@ -29,7 +29,7 @@ spec:
       containers:
         - name: app
           # CI in the app repo pushes :latest and :<commit>. To deploy a new build, change the tag here.
-          image: ghcr.io/slickerius/tokyo-apartment-tracker:bf6a2fc504240fe610a244963b1c8e5019f899a5
+          image: ghcr.io/slickerius/tokyo-apartment-tracker:70a24e9ae6b36bee61d0493751c4aefb7fbedeb8
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -37,18 +37,10 @@ spec:
           env:
             - name: TRUST_PROXY
               value: "1"
-            - name: OWNER_NAME
-              value: Owner
-            - name: OWNER_EMAIL
-              valueFrom:
-                secretKeyRef:
-                  name: app
-                  key: OWNER_EMAIL
-            - name: OWNER_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: app
-                  key: OWNER_PASSWORD
+            - name: OWNER_USERS
+              value: apato
+            - name: AUTH_FILE
+              value: /etc/tracker/auth
           readinessProbe:
             httpGet:
               path: /robots.txt
@@ -75,6 +67,10 @@ spec:
               mountPath: /data
             - name: tmp
               mountPath: /tmp
+            # The same password file the ingress uses.
+            - name: auth
+              mountPath: /etc/tracker
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -82,3 +78,6 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 128Mi
+        - name: auth
+          secret:
+            secretName: basic-auth
