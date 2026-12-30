@@ -14,11 +14,11 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - heya.slickeri.us
-        - heya.slickerius.net
+        - apato.slickeri.us
+        - apato.slickerius.net
       secretName: apartment-tracker-tls
   rules:
-    - host: heya.slickeri.us
+    - host: apato.slickeri.us
       http:
         paths:
           - path: /
@@ -28,7 +28,7 @@ spec:
                 name: apartment-tracker
                 port:
                   number: 80
-    - host: heya.slickerius.net
+    - host: apato.slickerius.net
       http:
         paths:
           - path: /
