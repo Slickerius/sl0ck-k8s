@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kana-racer
+  namespace: kana-racer
+spec:
+  replicas: 1
+  # VS rooms live in memory, so two pods must never run side by side.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: kana-racer
+  template:
+    metadata:
+      labels:
+        app: kana-racer
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: vps-01
+      imagePullSecrets:
+        - name: ghcr-secret
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # CI sets the tag. Flux ignores this field (spec.ignore in gotk-sync.yaml).
+          image: ghcr.io/slickerius/kana-racer:latest
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: TRUST_PROXY
+              value: "1"
+            - name: NODE_OPTIONS
+              # The small semi-space keeps RSS near 100 MB with every room in use (about 160 MB without).
+              value: --max-old-space-size=96 --max-semi-space-size=2
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              cpu: 500m
+              memory: 150Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
