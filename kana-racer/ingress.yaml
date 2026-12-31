@@ -8,9 +8,7 @@ metadata:
     # WebSockets stay open for the length of a session.
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
-    # Font slices load in bursts. Over HTTP/2 each request counts as a connection, and friends can share one address.
-    nginx.ingress.kubernetes.io/limit-rps: "50"
-    nginx.ingress.kubernetes.io/limit-connections: "100"
+    # No limit-rps or limit-connections: the ingress sees every HTTPS visitor as 127.0.0.1, so they would be shared.
 spec:
   ingressClassName: nginx
   tls:
